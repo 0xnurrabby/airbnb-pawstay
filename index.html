@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawStay — Pet Boarding & Pet-Sitter Marketplace</title>
+<style>
+  :root {
+    --primary: #ff385c;
+    --primary-active: #e00b41;
+    --primary-disabled: #ffd1da;
+    --primary-error-text: #c13515;
+    --luxe: #460479;
+    --plus: #92174d;
+    --ink: #222222;
+    --body: #3f3f3f;
+    --muted: #6a6a6a;
+    --muted-soft: #929292;
+    --hairline: #dddddd;
+    --hairline-soft: #ebebeb;
+    --border-strong: #c1c1c1;
+    --canvas: #ffffff;
+    --surface-soft: #f7f7f7;
+    --surface-card: #ffffff;
+    --surface-strong: #f2f2f2;
+    --on-primary: #ffffff;
+    --on-dark: #ffffff;
+    --legal-link: #428bff;
+    --star-rating: #222222;
+    --shadow: rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px, rgba(0,0,0,0.1) 0 4px 8px;
+    --font: 'Inter', Circular, -apple-system, system-ui, Roboto, 'Helvetica Neue', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ink); text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* Top nav */
+  .top-nav {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--canvas);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .logo svg { width: 32px; height: 32px; }
+  .product-tabs {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+  .product-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--muted);
+    padding-bottom: 8px;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .product-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .product-tab .icon { font-size: 28px; line-height: 1; }
+  .new-tag {
+    position: absolute;
+    top: -2px;
+    right: -18px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    color: var(--ink);
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.32px;
+    text-transform: uppercase;
+    border-radius: 9999px;
+    padding: 2px 6px;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .nav-right a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .nav-right a:hover { text-decoration: underline; }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    background: var(--canvas);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .avatar-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--surface-strong);
+    border: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* Hero + search */
+  .hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 40px 32px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.43;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    max-width: 850px;
+    margin: 0 auto;
+    background: var(--canvas);
+    border-radius: 9999px;
+    height: 64px;
+    box-shadow: var(--shadow);
+    padding: 0 8px 0 0;
+    overflow: hidden;
+  }
+  .search-seg {
+    flex: 1;
+    padding: 8px 24px;
+    text-align: left;
+    cursor: pointer;
+    border-right: 1px solid var(--hairline);
+    min-width: 0;
+  }
+  .search-seg:last-of-type { border-right: none; }
+  .search-seg:hover { background: var(--surface-soft); border-radius: 9999px; }
+  .search-seg .label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.29;
+    color: var(--ink);
+    display: block;
+  }
+  .search-seg .placeholder {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .search-orb {
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    background: var(--primary);
+    color: var(--on-primary);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-right: 8px;
+    font-size: 18px;
+  }
+  .search-orb:active { background: var(--primary-active); }
+
+  /* Category strip */
+  .category-strip {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 40px 8px;
+    display: flex;
+    gap: 28px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+  .cat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    padding-bottom: 12px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cat-item:hover { color: var(--ink); }
+  .cat-item.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .cat-item .cat-icon { font-size: 24px; }
+
+  /* Main content */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 40px 64px;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 24px;
+  }
+  .section-head h2 {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.44px;
+    color: var(--ink);
+  }
+  .section-head a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  /* Property cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px 16px;
+    margin-bottom: 64px;
+  }
+  .property-card {
+    cursor: pointer;
+  }
+  .property-card:hover .photo { box-shadow: var(--shadow); }
+  .photo {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .photo-grad {
+    width: 100%;
+    height: 100%;
+  }
+  .guest-fav {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.18;
+    border-radius: 9999px;
+    padding: 4px 10px;
+    box-shadow: var(--shadow);
+  }
+  .heart {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: rgba(0,0,0,0.5);
+    text-shadow: 0 0 2px #fff;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+  .heart.saved { color: var(--primary); }
+  .card-meta { padding: 0 2px; }
+  .card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .card-rating {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--star-rating);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .card-sub {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.43;
+    color: var(--muted);
+  }
+  .card-price {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .card-price strong { font-weight: 600; }
+
+  /* Categories band */
+  .categories {
+    margin-bottom: 64px;
+  }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .cat-card {
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    height: 180px;
+    cursor: pointer;
+  }
+  .cat-card:hover { box-shadow: var(--shadow); }
+  .cat-card .cat-bg {
+    width: 100%;
+    height: 100%;
+  }
+  .cat-card .cat-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.55));
+    color: var(--on-dark);
+  }
+  .cat-card .cat-label h3 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .cat-card .cat-label p {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  /* CTA band */
+  .cta-band {
+    background: var(--surface-soft);
+    border-radius: 20px;
+    padding: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 64px;
+  }
+  .cta-band h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.43;
+    margin-bottom: 8px;
+  }
+  .cta-band p {
+    font-size: 16px;
+    color: var(--body);
+    max-width: 480px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 24px;
+    height: 48px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary:active { background: var(--primary-active); }
+  .btn-pill {
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 20px;
+    cursor: pointer;
+  }
+
+  /* Hosts row */
+  .hosts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 64px;
+  }
+  .host-card {
+    background: var(--canvas);
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid var(--hairline);
+  }
+  .host-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .host-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .host-name {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .host-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .host-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--body);
+    margin-bottom: 16px;
+  }
+  .host-stats strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .btn-secondary {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 500;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    padding: 13px 23px;
+    height: 48px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* City links */
+  .city-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px 24px;
+    margin-bottom: 64px;
+  }
+  .city-link h4 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .city-link p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--canvas);
+    border-top: 1px solid var(--hairline);
+    padding: 48px 80px;
+  }
+  .footer-cols {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  .footer-cols h5 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .footer-cols a {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.43;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .footer-cols a:hover { text-decoration: underline; }
+  .legal-band {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.23;
+    color: var(--muted);
+  }
+  .legal-band a { color: var(--muted); margin-left: 16px; }
+  .legal-band a:hover { text-decoration: underline; color: var(--ink); }
+
+  @media (max-width: 1128px) {
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .city-grid { grid-template-columns: repeat(3, 1fr); }
+    .hosts-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 744px) {
+    .top-nav { padding: 0 16px; }
+    .product-tabs { display: none; }
+    .hero, .main { padding-left: 16px; padding-right: 16px; }
+    .search-bar { flex-direction: column; height: auto; border-radius: 20px; padding: 8px; }
+    .search-seg { border-right: none; border-bottom: 1px solid var(--hairline); width: 100%; }
+    .search-orb { margin: 8px auto; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .cat-grid { grid-template-columns: 1fr; }
+    .hosts-grid { grid-template-columns: 1fr; }
+    .city-grid { grid-template-columns: 1fr 1fr; }
+    .cta-band { flex-direction: column; text-align: center; padding: 32px; }
+    .footer { padding: 32px 16px; }
+    .footer-cols { grid-template-columns: 1fr; }
+    .legal-band { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top nav -->
+<nav class="top-nav">
+  <a href="#" class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" fill="#ff385c"/><ellipse cx="11" cy="13" rx="3" ry="4" fill="#fff"/><ellipse cx="21" cy="13" rx="3" ry="4" fill="#fff"/><ellipse cx="16" cy="20" rx="5" ry="3" fill="#fff" opacity="0.9"/></svg>
+    PawStay
+  </a>
+  <div class="product-tabs">
+    <div class="product-tab active">
+      <span class="icon">🏠</span>
+      Boarding
+    </div>
+    <div class="product-tab">
+      <span class="icon">☀️</span>
+      Daycare
+      <span class="new-tag">NEW</span>
+    </div>
+    <div class="product-tab">
+      <span class="icon">🦮</span>
+      Walks
+      <span class="new-tag">NEW</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="#host">Become a sitter</a>
+    <button class="icon-btn" aria-label="Language">🌐</button>
+    <button class="avatar-btn" aria-label="Account">☰</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Find a home away from home for your pet</h1>
+  <div class="search-bar">
+    <div class="search-seg">
+      <span class="label">Where</span>
+      <span class="placeholder">Search destinations</span>
+    </div>
+    <div class="search-seg">
+      <span class="label">Check in</span>
+      <span class="placeholder">Add dates</span>
+    </div>
+    <div class="search-seg">
+      <span class="label">Check out</span>
+      <span class="placeholder">Add dates</span>
+    </div>
+    <div class="search-seg">
+      <span class="label">Pets</span>
+      <span class="placeholder">Add pets</span>
+    </div>
+    <button class="search-orb" aria-label="Search">🔍</button>
+  </div>
+</section>
+
+<!-- Categories -->
+<div class="category-strip">
+  <div class="cat-item active"><span class="cat-icon">🏡</span>Homestays</div>
+  <div class="cat-item"><span class="cat-icon">🏨</span>Pet Hotels</div>
+  <div class="cat-item"><span class="cat-icon">🌳</span>Yard Access</div>
+  <div class="cat-item"><span class="cat-icon">🐱</span>Cat-Friendly</div>
+  <div class="cat-item"><span class="cat-icon">🐕</span>Large Dogs</div>
+  <div class="cat-item"><span class="cat-icon">💊</span>Meds OK</div>
+  <div class="cat-item"><span class="cat-icon">🎥</span>Cameras</div>
+  <div class="cat-item"><span class="cat-icon">🏊</span>Pool Homes</div>
+  <div class="cat-item"><span class="cat-icon">⭐</span>Top Rated</div>
+  <div class="cat-item"><span class="cat-icon">💰</span>Budget</div>
+</div>
+
+<main class="main">
+  <!-- Property cards -->
+  <div class="section-head">
+    <h2>Popular stays near you</h2>
+    <a href="#">Show all</a>
+  </div>
+  <div class="cards-grid">
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(145deg,#f5d0c5 0%,#e8a598 40%,#c97b63 100%)"></div>
+        <span class="guest-fav">Guest favorite</span>
+        <button class="heart" aria-label="Save">♡</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Cozy loft with dog park</span>
+          <span class="card-rating">★ 4.97</span>
+        </div>
+        <div class="card-sub">Brooklyn, NY · 2 pets max</div>
+        <div class="card-sub">Mar 12 – 15</div>
+        <div class="card-price"><strong>$48</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(160deg,#a8d5e5 0%,#7eb8d4 45%,#4a90a4 100%)"></div>
+        <span class="guest-fav">Guest favorite</span>
+        <button class="heart saved" aria-label="Saved">♥</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Garden cottage + cats OK</span>
+          <span class="card-rating">★ 4.89</span>
+        </div>
+        <div class="card-sub">Portland, OR · 3 pets max</div>
+        <div class="card-sub">Apr 2 – 8</div>
+        <div class="card-price"><strong>$62</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(135deg,#d4e8c2 0%,#a8c97a 50%,#7a9e4e 100%)"></div>
+        <button class="heart" aria-label="Save">♡</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Backyard ranch retreat</span>
+          <span class="card-rating">★ 4.75</span>
+        </div>
+        <div class="card-sub">Austin, TX · Large dogs</div>
+        <div class="card-sub">May 1 – 5</div>
+        <div class="card-price"><strong>$55</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(150deg,#e8d5f5 0%,#c9a0e0 40%,#9b6bb5 100%)"></div>
+        <span class="guest-fav">Guest favorite</span>
+        <button class="heart" aria-label="Save">♡</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Sunny condo, live cams</span>
+          <span class="card-rating">★ 5.0</span>
+        </div>
+        <div class="card-sub">San Diego, CA · 1 pet</div>
+        <div class="card-sub">Mar 20 – 24</div>
+        <div class="card-price"><strong>$71</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(145deg,#fde8c0 0%,#f0c060 45%,#d4a017 100%)"></div>
+        <button class="heart" aria-label="Save">♡</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Farmhouse with fields</span>
+          <span class="card-rating">★ 4.82</span>
+        </div>
+        <div class="card-sub">Nashville, TN · 4 pets</div>
+        <div class="card-sub">Jun 10 – 17</div>
+        <div class="card-price"><strong>$39</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(160deg,#c5e0f5 0%,#8bb8d9 50%,#5a8fbc 100%)"></div>
+        <span class="guest-fav">Guest favorite</span>
+        <button class="heart" aria-label="Save">♡</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Lakeside cabin stay</span>
+          <span class="card-rating">★ 4.94</span>
+        </div>
+        <div class="card-sub">Seattle, WA · Yard + dock</div>
+        <div class="card-sub">Jul 4 – 11</div>
+        <div class="card-price"><strong>$68</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(135deg,#f5c5d0 0%,#e090a0 45%,#c06070 100%)"></div>
+        <button class="heart saved" aria-label="Saved">♥</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Downtown loft sitter</span>
+          <span class="card-rating">★ 4.70</span>
+        </div>
+        <div class="card-sub">Chicago, IL · Cats only</div>
+        <div class="card-sub">Apr 15 – 20</div>
+        <div class="card-price"><strong>$42</strong> night</div>
+      </div>
+    </article>
+    <article class="property-card">
+      <div class="photo">
+        <div class="photo-grad" style="background:linear-gradient(150deg,#c5f0d8 0%,#7dcea0 50%,#4a9e6e 100%)"></div>
+        <span class="guest-fav">Guest favorite</span>
+        <button class="heart" aria-label="Save">♡</button>
+      </div>
+      <div class="card-meta">
+        <div class="card-row">
+          <span class="card-title">Mountain trail access</span>
+          <span class="card-rating">★ 4.91</span>
+        </div>
+        <div class="card-sub">Denver, CO · Active dogs</div>
+        <div class="card-sub">May 20 – 27</div>
+        <div class="card-price"><strong>$58</strong> night</div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Categories -->
+  <div class="categories">
+    <div class="section-head">
+      <h2>Browse by service</h2>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#ff8a9a 0%,#ff385c 60%,#c13515 100%)"></div>
+        <div class="cat-label">
+          <h3>Boarding</h3>
+          <p>Overnight stays in a sitter's home</p>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#ffd08a 0%,#f0a030 50%,#c87800 100%)"></div>
+        <div class="cat-label">
+          <h3>Daycare</h3>
+          <p>Daytime play while you're at work</p>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg" style="background:linear-gradient(135deg,#8ad4ff 0%,#428bff 55%,#1a5fcc 100%)"></div>
+        <div class="cat-label">
+          <h3>Walks</h3>
+          <p>On-demand walks by trusted walkers</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hosts -->
+  <div class="section-head">
+    <h2>Meet top-rated sitters</h2>
+    <a href="#">View all sitters</a>
+  </div>
+  <div class="hosts-grid">
+    <div class="host-card">
+      <div class="host-top">
+        <div class="host-avatar" style="background:linear-gradient(135deg,#f5d0c5,#e8a598)">👩</div>
+        <div>
+          <div class="host-name">Maya R.</div>
+          <div class="host-badge">★ Super Sitter · Brooklyn</div>
+        </div>
+      </div>
+      <div class="host-stats">
+        <div><strong>4.98</strong>Rating</div>
+        <div><strong>214</strong>Reviews</div>
+        <div><strong>3 yrs</strong>Hosting</div>
+      </div>
+      <button class="btn-secondary">Contact sitter</button>
+    </div>
+    <div class="host-card">
+      <div class="host-top">
+        <div class="host-avatar" style="background:linear-gradient(135deg,#a8d5e5,#7eb8d4)">👨</div>
+        <div>
+          <div class="host-name">James T.</div>
+          <div class="host-badge">★ Super Sitter · Portland</div>
+        </div>
+      </div>
+      <div class="host-stats">
+        <div><strong>4.95</strong>Rating</div>
+        <div><strong>156</strong>Reviews</div>
+        <div><strong>5 yrs</strong>Hosting</div>
+      </div>
+      <button class="btn-secondary">Contact sitter</button>
+    </div>
+    <div class="host-card">
+      <div class="host-top">
+        <div class="host-avatar" style="background:linear-gradient(135deg,#d4e8c2,#a8c97a)">🧑</div>
+        <div>
+          <div class="host-name">Priya K.</div>
+          <div class="host-badge">★ Super Sitter · Austin</div>
+        </div>
+      </div>
+      <div class="host-stats">
+        <div><strong>5.0</strong>Rating</div>
+        <div><strong>89</strong>Reviews</div>
+        <div><strong>2 yrs</strong>Hosting</div>
+      </div>
+      <button class="btn-secondary">Contact sitter</button>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-band" id="host">
+    <div>
+      <h2>Share your home with pets who need love</h2>
+      <p>Earn extra income by boarding pets in your home. Set your schedule, rates, and pet preferences — we'll handle bookings and insurance.</p>
+    </div>
+    <button class="btn-primary">Become a sitter</button>
+  </div>
+
+  <!-- Cities -->
+  <div class="section-head">
+    <h2>Inspiration for future pet getaways</h2>
+  </div>
+  <div class="city-grid">
+    <div class="city-link"><h4>New York</h4><p>Dog boarding</p></div>
+    <div class="city-link"><h4>Los Angeles</h4><p>Cat sitters</p></div>
+    <div class="city-link"><h4>Chicago</h4><p>Daycare</p></div>
+    <div class="city-link"><h4>Houston</h4><p>Large breed stays</p></div>
+    <div class="city-link"><h4>Phoenix</h4><p>Yard homes</p></div>
+    <div class="city-link"><h4>Philadelphia</h4><p>Walkers</p></div>
+    <div class="city-link"><h4>San Antonio</h4><p>Pet hotels</p></div>
+    <div class="city-link"><h4>San Diego</h4><p>Beach stays</p></div>
+    <div class="city-link"><h4>Dallas</h4><p>Overnight care</p></div>
+    <div class="city-link"><h4>Austin</h4><p>Active dog homes</p></div>
+    <div class="city-link"><h4>Seattle</h4><p>Rainy-day care</p></div>
+    <div class="city-link"><h4>Denver</h4><p>Trail walkers</p></div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-cols">
+    <div>
+      <h5>Support</h5>
+      <a href="#">Help Center</a>
+      <a href="#">Safety information</a>
+      <a href="#">Cancellation options</a>
+      <a href="#">Report a concern</a>
+      <a href="#">Pet emergency tips</a>
+    </div>
+    <div>
+      <h5>Hosting</h5>
+      <a href="#">Become a sitter</a>
+      <a href="#">Sitter resources</a>
+      <a href="#">Community forum</a>
+      <a href="#">Hosting responsibly</a>
+      <a href="#">Insurance coverage</a>
+    </div>
+    <div>
+      <h5>PawStay</h5>
+      <a href="#">Newsroom</a>
+      <a href="#">New features</a>
+      <a href="#">Careers</a>
+      <a href="#">Investors</a>
+      <a href="#">Gift cards</a>
+    </div>
+  </div>
+  <div class="legal-band">
+    <span>© 2026 PawStay, Inc. · <a href="#" style="margin-left:0">Privacy</a> · <a href="#">Terms</a> · <a href="#">Sitemap</a></span>
+    <span>
+      <a href="#">🌐 English (US)</a>
+      <a href="#">$ USD</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.heart').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (btn.classList.contains('saved')) {
+        btn.classList.remove('saved');
+        btn.textContent = '♡';
+      } else {
+        btn.classList.add('saved');
+        btn.textContent = '♥';
+      }
+    });
+  });
+  document.querySelectorAll('.product-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.product-tab').forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.cat-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.cat-item').forEach(function(c) { c.classList.remove('active'); });
+      item.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
